@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Local datasets and archives
+WESAD/
+*.zip
+*.rar
+*.7z
+
+# IAR / Keil generated build outputs
+**/Obj/
+**/Exe/
+**/List/
+**/BrowseInfo/
+**/.GD32H759I_EVAL_build_cache/
+**/*.dep
+**/*.pbi
+**/*.xcl
+**/*.map
+**/*.out
+**/*.sim
+**/.ninja_deps
+**/.ninja_log
+**/build.ninja
+**/Backup of *
+**/*.uvguix.*
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+*.tmp

@@ -1,0 +1,91 @@
+#ifndef PPG_QUAD_MLP_PREPROCESS_H
+#define PPG_QUAD_MLP_PREPROCESS_H
+
+#include <stdint.h>
+
+#define PPG_QUAD_FEATURE_COUNT 26
+#define PPG_QUAD_CLASS_COUNT 4
+
+typedef enum {
+    PPG_FEATURE_HR_MEAN = 0,
+    PPG_FEATURE_HR_STD = 1,
+    PPG_FEATURE_MEANNN = 2,
+    PPG_FEATURE_SDNN = 3,
+    PPG_FEATURE_MEDIANNN = 4,
+    PPG_FEATURE_MEANSD = 5,
+    PPG_FEATURE_SDSD = 6,
+    PPG_FEATURE_RMSSD = 7,
+    PPG_FEATURE_PNN20 = 8,
+    PPG_FEATURE_PNN50 = 9,
+    PPG_FEATURE_TINN = 10,
+    PPG_FEATURE_LF = 11,
+    PPG_FEATURE_HF = 12,
+    PPG_FEATURE_ULF = 13,
+    PPG_FEATURE_VLF = 14,
+    PPG_FEATURE_LFHF = 15,
+    PPG_FEATURE_TOTAL_POWER = 16,
+    PPG_FEATURE_LFP = 17,
+    PPG_FEATURE_HFP = 18,
+    PPG_FEATURE_SD1 = 19,
+    PPG_FEATURE_SD2 = 20,
+    PPG_FEATURE_PA = 21,
+    PPG_FEATURE_PQ = 22,
+    PPG_FEATURE_APEN = 23,
+    PPG_FEATURE_SHANEN = 24,
+    PPG_FEATURE_D2 = 25,
+} ppg_quad_feature_index_t;
+
+static const int32_t ppg_quad_class_labels[PPG_QUAD_CLASS_COUNT] = { 0, 1, 2, 3 };
+
+static const float ppg_quad_clip_low[PPG_QUAD_FEATURE_COUNT] = {
+    51.6765671f, 3.69661403f, 427.645172f, 35.4699707f, 421.875f,
+    19.1811829f, 19.0223808f, 28.266222f, 0.00504687522f,
+    0.00094010419f, 190.9375f, 109.927017f, 115.506569f, 0.0f,
+    36.509243f, 0.0386711843f, 368.976074f, 0.0370606929f,
+    0.0615999028f, 20.0441532f, 1205.33521f, 24161.1738f,
+    0.0017439716f, 0.00428385194f, 2.8845098f, 0.320438832f
+};
+
+static const float ppg_quad_clip_high[PPG_QUAD_FEATURE_COUNT] = {
+    136.374069f, 26.4431324f, 1177.92456f, 194.990295f, 1215.3125f,
+    222.863541f, 166.708252f, 269.403595f, 0.0210937504f,
+    0.0186197925f, 593.75f, 2.53276269e+18f, 1.03406573e+19f, 1.0f,
+    5.0527727e+17f, 12.9762774f, 1.3378697e+19f, 0.869727552f,
+    0.959388673f, 191.324982f, 109920.461f, 21069762.0f,
+    0.0166303813f, 1.08418846f, 5.09886026f, 1.91229475f
+};
+
+static const float ppg_quad_mean[PPG_QUAD_FEATURE_COUNT] = {
+    79.0029526f, 12.0581245f, 798.635254f, 111.467079f, 804.464294f,
+    89.7899094f, 90.5405426f, 128.192566f, 0.0123102348f,
+    0.00785637647f, 529.272095f, 4.15353483e+15f, 1.69615882e+16f,
+    0.0f, 8.28712061e+14f, 1.02822506f, 2.19438362e+16f,
+    0.347094566f, 0.517773569f, 91.0036621f, 28534.0059f,
+    3305243.75f, 0.00440896815f, 0.276510805f, 4.42364073f,
+    1.42290568f
+};
+
+static const float ppg_quad_scale[PPG_QUAD_FEATURE_COUNT] = {
+    14.7920732f, 5.06601048f, 137.805969f, 32.9194717f, 148.166351f,
+    40.5212593f, 31.166687f, 49.3566246f, 0.00226946594f,
+    0.0028946721f, 73.4759903f, 1.02422489e+17f, 4.18166262e+17f,
+    1.0f, 2.04329247e+16f, 1.34465897f, 5.41021671e+17f,
+    0.168198764f, 0.184424371f, 35.0658226f, 20662.1094f,
+    3465486.75f, 0.00225664349f, 0.196673736f, 0.403209358f,
+    0.240335777f
+};
+
+static inline void ppg_quad_preprocess(const float raw[PPG_QUAD_FEATURE_COUNT],
+                                       float scaled[PPG_QUAD_FEATURE_COUNT])
+{
+    int i;
+
+    for (i = 0; i < PPG_QUAD_FEATURE_COUNT; ++i) {
+        float x = raw[i];
+        if (x < ppg_quad_clip_low[i]) x = ppg_quad_clip_low[i];
+        if (x > ppg_quad_clip_high[i]) x = ppg_quad_clip_high[i];
+        scaled[i] = (x - ppg_quad_mean[i]) / ppg_quad_scale[i];
+    }
+}
+
+#endif
